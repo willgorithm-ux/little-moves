@@ -524,6 +524,7 @@
     }
 
     el.sheetBackdrop.hidden = false;
+    el.sheetDialog.scrollTop = 0;
     document.body.classList.add('modal-open');
 
     sheetStage.setMove({
@@ -536,7 +537,11 @@
     });
 
     updateSheetPlayPauseLabel();
-    el.btnSheetClose.focus();
+    try {
+      el.btnSheetCloseX.focus({ preventScroll: true });
+    } catch (_) {
+      el.btnSheetCloseX.focus();
+    }
   }
 
   function updateSheetPlayPauseLabel() {
@@ -953,9 +958,15 @@
     }
   });
 
-  // Auto-pause on tab hidden or lock screen; require Resume on return
+  // Auto-pause on tab hidden, freeze, or lock screen; require Resume on return
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && session.active && !session.paused) {
+    if ((document.hidden || document.visibilityState === 'hidden') && session.active && !session.paused) {
+      pauseSession(true);
+    }
+  });
+
+  document.addEventListener('freeze', () => {
+    if (session.active && !session.paused) {
       pauseSession(true);
     }
   });

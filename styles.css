@@ -52,6 +52,7 @@ body[data-view="player"] {
 
 body.modal-open {
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 [hidden] {
@@ -79,6 +80,7 @@ body.modal-open {
 button, a {
   font-family: inherit;
   color: inherit;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: rgba(16, 61, 40, 0.12);
 }
 
@@ -714,12 +716,19 @@ button, a {
   font-size: 0.9375rem;
   font-weight: 800;
   color: var(--ink-forest);
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .player-day-tag {
   font-size: 0.875rem;
   font-weight: 700;
   color: var(--ink-muted);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
 }
 
 .segmented-bar {
@@ -1131,6 +1140,7 @@ button, a {
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  overscroll-behavior: contain;
 }
 
 .modal-backdrop.modal-center {
@@ -1143,6 +1153,8 @@ button, a {
   max-width: 480px;
   max-height: 90dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   background: var(--bg-cream);
   border-top-left-radius: 26px;
   border-top-right-radius: 26px;
@@ -1292,8 +1304,8 @@ button, a {
   }
 }
 
-/* Shorter screens: shrink decorative space first so player fits cleanly */
-@media (max-height: 740px) {
+/* Shorter screens: shrink decorative space first so player, sheet, and finish fit cleanly at real mobile browser heights */
+@media (max-height: 760px) {
   .player-top-bar {
     margin-bottom: 6px;
   }
@@ -1303,7 +1315,7 @@ button, a {
   }
 
   .stage-svg {
-    max-height: 185px;
+    max-height: clamp(175px, 28dvh, 225px);
   }
 
   .ring-wrap {
@@ -1316,21 +1328,79 @@ button, a {
   }
 }
 
-@media (max-height: 600px) {
-  .player-stage-wrap {
-    min-height: 120px;
+@media (max-height: 680px) {
+  .player-shell {
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
   }
 
-  .stage-svg {
-    max-height: 145px;
+  .player-top-bar {
+    margin-bottom: 4px;
+  }
+
+  .player-phase-row {
+    margin-bottom: 5px;
+  }
+
+  .player-phase-label {
+    font-size: 0.875rem;
+  }
+
+  .player-day-tag {
+    font-size: 0.8125rem;
+  }
+
+  .away-banner {
+    padding: 6px 10px;
+    font-size: 0.875rem;
+    line-height: 1.25;
   }
 
   .player-move-title {
-    font-size: 1.5rem;
+    font-size: clamp(1.5rem, 5.8vw, 1.85rem);
+  }
+
+  .preview-chip {
+    margin-top: 4px;
+    padding: 3px 10px;
+    font-size: 0.875rem;
+  }
+
+  .player-stage-wrap {
+    min-height: 0;
+  }
+
+  .stage-svg {
+    max-height: clamp(150px, 26dvh, 185px);
+  }
+
+  .still-pose-card {
+    padding: 5px;
+  }
+
+  .still-pose-svg {
+    max-height: 108px;
+  }
+
+  .still-pose-label {
+    margin-top: 3px;
+    font-size: 0.8125rem;
+  }
+
+  .still-play-btn {
+    margin-top: 6px;
+    padding: 4px 14px;
+    font-size: 0.875rem;
   }
 
   .player-cue {
     font-size: 0.9375rem;
+    line-height: 1.28;
+  }
+
+  .timer-row {
+    padding: 2px 0;
+    gap: 12px;
   }
 
   .ring-wrap {
@@ -1339,7 +1409,364 @@ button, a {
   }
 
   .timer-digits {
-    font-size: 2.5rem;
+    font-size: 2.55rem;
+  }
+
+  .next-phase-card {
+    padding: 9px 12px;
+  }
+
+  .player-controls-bar {
+    padding-top: 6px;
+  }
+
+  .ctrl-primary-btn,
+  .ctrl-secondary-btn {
+    min-height: 48px;
+  }
+
+  .bottom-sheet {
+    max-height: 92dvh;
+    padding-top: 8px;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .sheet-handle {
+    margin-bottom: 6px;
+  }
+
+  .sheet-header {
+    margin-bottom: 6px;
+  }
+
+  .sheet-title {
+    font-size: 1.35rem;
+  }
+
+  .sheet-stage-wrap {
+    padding: 6px;
+    margin-bottom: 8px;
+  }
+
+  .sheet-stage .stage-svg {
+    max-height: 155px;
+  }
+
+  .sheet-stage .still-pose-svg {
+    max-height: 105px;
+  }
+
+  .sheet-cue {
+    margin-bottom: 8px;
+    font-size: 0.975rem;
+    line-height: 1.32;
+  }
+
+  .sheet-meta-box {
+    padding: 9px 12px;
+    margin-bottom: 10px;
+  }
+
+  .sheet-actions {
+    gap: 8px;
+  }
+
+  .sheet-actions .primary-pill-btn {
+    min-height: 46px;
+    padding: 8px 20px;
+  }
+
+  .sheet-actions .secondary-pill-btn {
+    min-height: 44px;
+    padding: 8px 16px;
+  }
+
+  .finish-shell {
+    padding-top: max(14px, env(safe-area-inset-top));
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .finish-mark {
+    margin-bottom: 8px;
+  }
+
+  .finish-mark svg {
+    width: 52px;
+    height: 52px;
+  }
+
+  .finish-title {
+    font-size: clamp(1.9rem, 7.5vw, 2.35rem);
+  }
+
+  .finish-subtitle {
+    margin-bottom: 14px;
+  }
+
+  .finish-stats {
+    margin-bottom: 12px;
+  }
+
+  .stat-box {
+    padding: 12px 10px;
+  }
+
+  .finish-note,
+  .finish-skipped-note {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+  }
+
+  .finish-actions {
+    gap: 8px;
+  }
+
+  .finish-storage-note {
+    margin-top: 12px;
+  }
+}
+
+@media (max-height: 580px) {
+  .player-shell {
+    padding-top: max(6px, env(safe-area-inset-top));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .player-top-bar {
+    margin-bottom: 3px;
+  }
+
+  .player-main {
+    gap: 3px;
+  }
+
+  .player-phase-row {
+    margin-bottom: 4px;
+  }
+
+  .away-banner {
+    padding: 4px 10px;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+
+  .player-move-title {
+    font-size: 1.3rem;
+  }
+
+  .preview-chip {
+    margin-top: 2px;
+    padding: 2px 10px;
+    font-size: 0.8125rem;
+  }
+
+  .player-stage-wrap {
+    min-height: 0;
+  }
+
+  .stage-svg {
+    max-height: 116px;
+  }
+
+  .still-pose-card {
+    padding: 4px;
+  }
+
+  .still-pose-svg {
+    max-height: 76px;
+  }
+
+  .still-pose-label {
+    margin-top: 2px;
+    font-size: 0.78rem;
+  }
+
+  .still-play-btn {
+    margin-top: 4px;
+    min-height: 44px;
+    padding: 4px 12px;
+    font-size: 0.875rem;
+  }
+
+  .player-cue {
+    font-size: 0.875rem;
+    line-height: 1.22;
+  }
+
+  .ring-wrap {
+    width: 82px;
+    height: 82px;
+  }
+
+  .timer-digits {
+    font-size: 2.1rem;
+  }
+
+  .timer-unit {
+    font-size: 0.7rem;
+    margin-top: 0;
+  }
+
+  .next-phase-card {
+    padding: 6px 10px;
+    gap: 1px;
+  }
+
+  .next-phase-kicker {
+    font-size: 0.75rem;
+  }
+
+  .next-phase-text {
+    font-size: 0.9rem;
+  }
+
+  .player-controls-bar {
+    padding-top: 4px;
+  }
+
+  .ctrl-primary-btn,
+  .ctrl-secondary-btn {
+    min-height: 46px;
+  }
+
+  .bottom-sheet {
+    max-height: 94dvh;
+    padding-top: 6px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  .sheet-handle {
+    margin-bottom: 4px;
+  }
+
+  .sheet-header {
+    margin-bottom: 4px;
+  }
+
+  .sheet-title {
+    font-size: 1.25rem;
+  }
+
+  .sheet-stage-wrap {
+    padding: 4px;
+    margin-bottom: 6px;
+  }
+
+  .sheet-stage .stage-svg {
+    max-height: 118px;
+  }
+
+  .sheet-stage .still-pose-svg {
+    max-height: 82px;
+  }
+
+  .sheet-cue {
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+    line-height: 1.25;
+  }
+
+  .sheet-meta-box {
+    padding: 7px 10px;
+    margin-bottom: 8px;
+  }
+
+  .sheet-easier,
+  .sheet-equipment {
+    font-size: 0.875rem;
+  }
+
+  .sheet-equipment {
+    margin-top: 3px;
+  }
+
+  .sheet-actions {
+    gap: 6px;
+  }
+
+  .sheet-actions .primary-pill-btn {
+    min-height: 44px;
+    padding: 6px 16px;
+    font-size: 1rem;
+  }
+
+  .sheet-actions .secondary-pill-btn {
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: 0.9375rem;
+  }
+
+  .finish-shell {
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  .finish-mark {
+    margin-bottom: 6px;
+  }
+
+  .finish-mark svg {
+    width: 44px;
+    height: 44px;
+  }
+
+  .finish-title {
+    font-size: 1.75rem;
+    margin-bottom: 2px;
+  }
+
+  .finish-subtitle {
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+  }
+
+  .finish-stats {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .stat-box {
+    padding: 9px 10px;
+  }
+
+  .stat-value {
+    font-size: 1.375rem;
+  }
+
+  .stat-label {
+    font-size: 0.85rem;
+  }
+
+  .finish-note,
+  .finish-skipped-note {
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .finish-actions {
+    gap: 6px;
+  }
+
+  .finish-actions .primary-pill-btn {
+    min-height: 46px;
+    padding: 8px 20px;
+  }
+
+  .finish-actions .secondary-pill-btn {
+    min-height: 44px;
+    padding: 6px 16px;
+  }
+
+  .finish-actions .text-pill-btn {
+    min-height: 44px;
+    padding: 6px 12px;
+  }
+
+  .finish-storage-note {
+    margin-top: 8px;
+    font-size: 0.85rem;
   }
 }
 
