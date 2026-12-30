@@ -1780,3 +1780,215 @@ button, a {
     max-height: clamp(285px, 34dvh, 325px);
   }
 }
+
+/* Keep 7-day strip on one row at 360-379px while preserving 44px targets */
+@media (min-width: 360px) and (max-width: 379px) {
+  .day-strip {
+    column-gap: 2px;
+  }
+
+  .day-btn.is-selected {
+    z-index: 1;
+  }
+}
+
+/* Guard single-line phase label against horizontal overflow at extreme text sizes */
+.player-phase-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Compact landscape layout for short mobile viewports (e.g. 915x304, 863x304, 667x300) */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
+  .player-shell {
+    max-width: 780px;
+    min-height: 100dvh;
+    padding-top: max(4px, env(safe-area-inset-top));
+    padding-bottom: max(4px, env(safe-area-inset-bottom));
+  }
+
+  .player-top-bar {
+    margin-bottom: 4px;
+  }
+
+  .player-main {
+    display: grid;
+    grid-template-columns: minmax(190px, 0.92fr) minmax(260px, 1.35fr);
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: 16px;
+    row-gap: 3px;
+    align-items: center;
+    align-content: stretch;
+    min-height: 0;
+  }
+
+  .player-progress-block {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .player-phase-row {
+    margin-bottom: 3px;
+  }
+
+  .player-phase-label,
+  .player-day-tag {
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+
+  .segmented-bar {
+    height: 6px;
+  }
+
+  .player-stage-wrap {
+    grid-column: 1;
+    grid-row: 2 / 6;
+    min-height: 0;
+    height: 100%;
+    justify-content: center;
+  }
+
+  .player-stage {
+    max-width: 260px;
+  }
+
+  .stage-svg {
+    max-height: clamp(105px, 48dvh, 175px);
+  }
+
+  .still-poses-grid {
+    max-width: 280px;
+    gap: 6px;
+  }
+
+  .still-pose-card {
+    padding: 3px;
+  }
+
+  .still-pose-svg {
+    max-height: clamp(64px, 27dvh, 96px);
+  }
+
+  .still-pose-label {
+    margin-top: 2px;
+    font-size: 0.75rem;
+    line-height: 1.15;
+  }
+
+  .still-play-btn {
+    margin-top: 4px;
+    min-height: 44px;
+    padding: 4px 12px;
+    font-size: 0.8125rem;
+  }
+
+  .away-banner {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 3px 10px;
+    font-size: 0.78rem;
+    line-height: 1.2;
+  }
+
+  .player-heading-block {
+    grid-column: 2;
+    grid-row: 3;
+    text-align: left;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+  }
+
+  .player-move-title {
+    font-size: clamp(1.125rem, 3.2vw, 1.375rem);
+    line-height: 1.15;
+  }
+
+  .preview-chip {
+    margin: 0;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+
+  .player-cue {
+    grid-column: 2;
+    grid-row: 4;
+    text-align: left;
+    padding: 0;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+
+  .timer-row {
+    grid-column: 2;
+    grid-row: 5;
+    justify-content: flex-start;
+    align-self: center;
+    padding: 0;
+    gap: 10px;
+  }
+
+  .ring-wrap {
+    width: 72px;
+    height: 72px;
+  }
+
+  .timer-digits {
+    font-size: 1.85rem;
+  }
+
+  .timer-unit {
+    font-size: 0.65rem;
+    margin-top: 0;
+  }
+
+  .next-phase-card {
+    padding: 6px 10px;
+    gap: 1px;
+  }
+
+  .next-phase-kicker {
+    font-size: 0.72rem;
+  }
+
+  .next-phase-text {
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+
+  .player-controls-bar {
+    padding-top: 4px;
+    gap: 10px;
+  }
+
+  .ctrl-primary-btn,
+  .ctrl-secondary-btn {
+    min-height: 44px;
+  }
+
+  .dialog-card {
+    max-width: 460px;
+    max-height: 92dvh;
+    overflow-y: auto;
+    padding: 14px 18px;
+  }
+
+  .dialog-text {
+    margin-bottom: 12px;
+    font-size: 0.9375rem;
+  }
+
+  .dialog-actions {
+    flex-direction: row;
+  }
+
+  .dialog-actions .primary-pill-btn,
+  .dialog-actions .secondary-pill-btn {
+    min-height: 44px;
+    padding: 8px 16px;
+  }
+}

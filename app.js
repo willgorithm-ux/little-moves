@@ -197,6 +197,8 @@
     phaseIndex: 0,
     phaseEndAt: 0,
     remainingMs: 0,
+    lastTickAt: 0,
+    wasBlurred: false,
     paused: false,
     pausedWhileAway: false,
     hadSkippedPhases: false,
@@ -663,9 +665,12 @@
     const phase = session.phases[idx];
     const nextPhase = session.phases[idx + 1] || null;
 
+    const now = performance.now();
     session.remainingMs = phase.durationSec * 1000;
-    session.phaseEndAt = performance.now() + session.remainingMs;
+    session.lastTickAt = now;
+    session.phaseEndAt = now + session.remainingMs;
     session.lastDisplayedSec = -1;
+    session.wasBlurred = false;
     session.paused = false;
     session.pausedWhileAway = false;
     el.playerAwayBanner.hidden = true;
@@ -734,10 +739,23 @@
     updateSegmentsVisual(session.phaseIndex, Math.max(0, Math.min(1, elapsedRatio)));
   }
 
-  function tickSession(now) {
+  function tickSession() {
     if (!session.active || session.paused) {
       session.rafId = null;
       return;
+    }
+    if (document.hidden || document.visibilityState === 'hidden') {
+      pauseSession(true);
+      return;
+    }
+    const now = performance.now();
+    const gapMs = now - session.lastTickAt;
+    if ((session.wasBlurred && gapMs > 1500) || gapMs > 4000) {
+      pauseSession(true);
+      return;
+    }
+    if (session.wasBlurred && gapMs <= 1000 && typeof document.hasFocus === 'function' && document.hasFocus()) {
+      session.wasBlurred = false;
     }
     const phase = session.phases[session.phaseIndex];
     const totalMs = phase.durationSec * 1000;
@@ -745,6 +763,7 @@
 
     if (remainingMs <= 0) {
       session.remainingMs = 0;
+      session.lastTickAt = now;
       updateCountdownUI(0, totalMs);
       session.rafId = null;
       const nextIdx = session.phaseIndex + 1;
@@ -756,6 +775,7 @@
       return;
     }
 
+    session.lastTickAt = now;
     session.remainingMs = remainingMs;
     updateCountdownUI(remainingMs, totalMs);
     session.rafId = requestAnimationFrame(tickSession);
@@ -763,9 +783,17 @@
 
   function pauseSession(dueToVisibility) {
     if (!session.active || session.paused) return;
+    const now = performance.now();
+    const phase = session.phases[session.phaseIndex];
     session.paused = true;
-    session.remainingMs = Math.max(0, session.phaseEndAt - performance.now());
+    const gapMs = now - session.lastTickAt;
+    if (!dueToVisibility || gapMs <= 1000) {
+      session.remainingMs = Math.max(0, session.phaseEndAt - now);
+    }
     stopSessionRaf();
+    if (phase) {
+      updateCountdownUI(session.remainingMs, phase.durationSec * 1000);
+    }
     playerStage.setPaused(true);
     el.btnPlayerToggle.textContent = 'Resume';
 
@@ -779,10 +807,13 @@
 
   function resumeSession() {
     if (!session.active || !session.paused) return;
+    const now = performance.now();
     session.paused = false;
     session.pausedWhileAway = false;
+    session.wasBlurred = false;
+    session.lastTickAt = now;
     el.playerAwayBanner.hidden = true;
-    session.phaseEndAt = performance.now() + session.remainingMs;
+    session.phaseEndAt = now + session.remainingMs;
     playerStage.setPaused(false);
     el.btnPlayerToggle.textContent = 'Pause';
     announce('Session resumed.');
@@ -968,6 +999,12 @@
   document.addEventListener('freeze', () => {
     if (session.active && !session.paused) {
       pauseSession(true);
+    }
+  });
+
+  window.addEventListener('blur', () => {
+    if (session.active && !session.paused) {
+      session.wasBlurred = true;
     }
   });
 
