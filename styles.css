@@ -1350,6 +1350,6 @@ button, a {
   }
 
   .player-stage .stage-svg {
-    max-height: clamp(290px, 35dvh, 330px);
+    max-height: clamp(285px, 34dvh, 325px);
   }
 }

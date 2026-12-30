@@ -393,19 +393,38 @@
 
   function formatEffortText(effort) {
     const raw = String(effort || '').trim();
+    const nums = raw.match(/\d+(?:\.\d+)?/g);
+    const maxEffort = nums ? Math.max(...nums.map(Number)) : NaN;
+    if (Number.isFinite(maxEffort) && maxEffort <= 4) {
+      return `Easy (${raw}/10)`;
+    }
     return `Effort ${raw} / 10`;
   }
 
   function getOverviewEquipmentText(dayRecord) {
-    return Data.getDayEquipment(dayRecord).join(', ');
+    const wallLabel = Data.EQUIPMENT_LABELS.wall;
+    const items = Data.getDayEquipment(dayRecord).filter(
+      (label) => label !== wallLabel && label !== 'No equipment'
+    );
+    return items.length > 0 ? items.join(', ') : 'No equipment';
   }
 
   function formatMoveRowTag(move) {
-    return Data.getMoveEquipmentLabel(move);
+    if (!move) return '';
+    const labels = move.equipment.map((k) =>
+      k === 'wall' ? 'Setup: Clear wall' : Data.EQUIPMENT_LABELS[k]
+    );
+    if (move.isFloor) labels.push('Floor');
+    return labels.join(' · ');
   }
 
   function formatSheetSetupText(move) {
-    return Data.getMoveEquipmentLabel(move);
+    if (!move) return '';
+    const labels = move.equipment.map((k) =>
+      k === 'wall' ? 'Clear wall' : Data.EQUIPMENT_LABELS[k]
+    );
+    if (move.isFloor) labels.push('Floor');
+    return labels.join(' · ');
   }
 
   function renderOverview() {
